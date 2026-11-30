@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BREEZE HOME - Jadwal</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#eaf6ff;margin:0;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;max-width:480px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h1{margin:0;font-size:22px;color:#0284c7} p{color:#666;font-size:13px}
+input,select,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #ddd;font-size:15px;box-sizing:border-box}
+button{background:#0284c7;color:#fff;border:0;font-weight:700}
+.item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px}
+.item b{font-size:16px} .item span{font-size:13px;color:#555}
+.del{background:#ef4444;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>❄️ BREEZE HOME</h1>
+<p>Jadwal Service AC - Realtime</p>
+<input id="nama" placeholder="Nama Pelanggan">
+<input id="hp" placeholder="No WA">
+<input id="alamat" placeholder="Alamat">
+<select id="layanan">
+<option>Service Cuci AC</option>
+<option>Service + Isi Freon</option>
+<option>Pasang AC Baru</option>
+<option>Bongkar Pasang</option>
+<option>Perbaikan / Cek Rusak</option>
+</select>
+<input id="tanggal" type="date">
+<input id="jam" type="time">
+<button onclick="tambah()">+ TAMBAH JADWAL</button>
+<div id="list"></div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",
+  authDomain: "brezeehomeid.firebaseapp.com",
+  databaseURL: "https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "brezeehomeid",
+  storageBucket: "brezeehomeid.firebasestorage.app",
+  messagingSenderId: "1011461159605",
+  appId: "1:1011461159605:web:dcb5dd49fc7cfed9605cfc",
+  measurementId: "G-04YFWKFZCZ"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database().ref("jadwal");
+
+function tambah(){
+  const data = {
+    nama: document.getElementById("nama").value,
+    hp: document.getElementById("hp").value,
+    alamat: document.getElementById("alamat").value,
+    layanan: document.getElementById("layanan").value,
+    tanggal: document.getElementById("tanggal").value,
+    jam: document.getElementById("jam").value,
+    waktu: Date.now()
+  };
+  if(!data.nama || !data.tanggal){ alert("Isi nama & tanggal dulu bro"); return; }
+  db.push(data);
+  alert("Jadwal masuk!");
+  document.getElementById("nama").value=""; document.getElementById("hp").value=""; document.getElementById("alamat").value="";
+}
+
+db.on("value", (snap)=>{
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  const val = snap.val();
+  if(!val){ list.innerHTML="<p>Belum ada jadwal</p>"; return; }
+  Object.keys(val).reverse().forEach(id=>{
+    const j = val[id];
+    list.innerHTML += `<div class="item"><b>${j.nama}</b><br><span>${j.layanan} - ${j.tanggal} jam ${j.jam}</span><br><span>${j.alamat} | ${j.hp}</span><br><button class="del" onclick="hapus('${id}')">Hapus / Selesai</button></div>`;
+  });
+});
+function hapus(id){ if(confirm("Hapus jadwal ini?")) db.child(id).remove(); }
+</script>
+</body>
+</html>
