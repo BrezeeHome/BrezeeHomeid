@@ -28,7 +28,6 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 <div class="stat stat2"><span>Job Aktif</span><br><b id="jobAktif">0</b></div>
 <div class="stat"><span>Selesai</span><br><b id="jobSelesai">0</b></div>
 </div>
-
 <h3>Jadwal Baru / Edit</h3>
 <input id="editId" type="hidden">
 <input id="nama" placeholder="Nama Pelanggan *">
@@ -43,21 +42,16 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 <textarea id="catatan" rows="2" placeholder="Catatan, contoh: AC 1 PK, lantai 2"></textarea>
 <button class="btn-add" onclick="simpan()">+ Simpan Jadwal</button>
 <button class="btn-gray" onclick="resetForm()">Batal Edit / Kosongkan</button>
-
 <h3>Cari & Filter</h3>
 <input id="cari" placeholder="Cari nama / teknisi / alamat..." oninput="render()">
 <input id="filterTanggal" type="date" oninput="render()">
-
 <h3>Jadwal Aktif - Teknisi Kerjakan</h3>
 <div id="listAktif"></div>
-
 <h3>Riwayat Selesai - TIDAK BISA DIHAPUS</h3>
 <div id="listRiwayat"></div>
-
 <div class="ai"><b>Asisten Teknisi AI - Analisa Kerusakan</b><p style="font-size:13px;color:#555;margin:4px 0">Tulis gejala AC pelanggan, AI kasih analisa + saran + perkiraan harga.</p><textarea id="gejala" rows="3" placeholder="Contoh: AC tidak dingin, air menetes"></textarea><button class="btn-ai" onclick="analisa()">Analisa Sekarang</button><div id="hasilAI" class="hasil" style="display:none"></div></div>
 <p class="foot">BREEZE HOME • Data tersimpan otomatis di Cloud</p>
 </div>
-
 <script>
 var CFG={apiKey:"AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",authDomain:"brezeehomeid.firebaseapp.com",databaseURL:"https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brezeehomeid",storageBucket:"brezeehomeid.firebasestorage.app",messagingSenderId:"1011461159605",appId:"1:1011461159605:web:dcb5dd49fc7cfed9605cfc"};
 firebase.initializeApp(CFG);
@@ -69,7 +63,8 @@ function resetForm(){set("editId","");["nama","alamat","hp","teknisi","helper","
 function simpan(){
 var id=v("editId");
 var d={nama:v("nama"),alamat:v("alamat"),hp:v("hp"),teknisi:v("teknisi"),helper:v("helper"),layanan:v("layanan"),harga:Number(v("harga")||0),tanggal:v("tanggal"),jam:v("jam"),catatan:v("catatan"),waktu:Date.now()};
-if(!d.nama||!d.tanggal){alert("Isi Nama & Tanggal dulu bro");return;}
+if(!d.nama){alert("Isi Nama dulu bro");return;}
+if(!d.tanggal){var t=new Date();d.tanggal=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);}
 if(id){d.status=JOBS[id]&&JOBS[id].status?JOBS[id].status:"aktif";db.child(id).update(d).then(function(){alert("Jadwal diupdate!");resetForm();});}
 else{d.status="aktif";db.push(d).then(function(){alert("Jadwal masuk!");resetForm();}).catch(function(e){alert("Gagal simpan: "+e.message);});}
 }
@@ -108,18 +103,4 @@ if(q&&teksCari.indexOf(q)===-1)return;if(ft&&j.tanggal!==ft)return;
 var isSelesai=j.status==="selesai";if(isSelesai){total+=Number(j.harga||0);cSelesai++;}else{cAktif++;}
 var fotoHtml="";
 if(j.fotoSebelum||j.fotoSesudah){fotoHtml="<div class='foto-box'>"+(j.fotoSebelum?"<div><small>SEBELUM</small><br><img src='"+j.fotoSebelum+"'></div>":"")+(j.fotoSesudah?"<div><small>SESUDAH</small><br><img src='"+j.fotoSesudah+"'></div>")+"</div>";}
-var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai?"SELESAI - TIDAK BISA DIHAPUS":"AKTIF")+"</span> <b>"+j.nama+"</b><br><span>"+j.layanan+" - "+j.tanggal+" "+(j.jam||"")+"</span><br><span>"+j.alamat+" | "+j.hp+"</span><br><span>Teknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"</span><br><span>Harga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</span><br><span>"+(j.catatan||"")+"</span>"+fotoHtml;
-if(!isSelesai){html+="<label>Foto Sebelum * Wajib</label><input id='f1_"+id+"' type='file' accept='image/*'><label>Foto Sesudah * Wajib</label><input id='f2_"+id+"' type='file' accept='image/*'><button class='btn-green' onclick=\"selesai('"+id+"')\">Selesai + Simpan Foto</button>";}
-html+="<div class='row'><button class='btn-wa' onclick=\"notaWA('"+id+"')\">Nota WA</button><button class='btn-print' onclick=\"notaPrint('"+id+"')\">Nota Print</button></div>";
-html+="<div class='row'><button class='btn-edit' onclick=\"isiEdit('"+id+"')\">Edit</button>";if(isSelesai)html+="<button class='btn-gray' onclick=\"kembali('"+id+"')\">Balikin Aktif</button>";html+="</div>";
-html+="</div>";
-if(isSelesai)R.innerHTML+=html;else A.innerHTML+=html;
-});
-if(!A.innerHTML)A.innerHTML="<p style='color:#888;font-size:13px'>Belum ada jadwal aktif</p>";
-if(!R.innerHTML)R.innerHTML="<p style='color:#888;font-size:13px'>Belum ada riwayat</p>";
-document.getElementById("totalOmset").innerText="Rp "+total.toLocaleString("id-ID");document.getElementById("jobAktif").innerText=cAktif;document.getElementById("jobSelesai").innerText=cSelesai;
-}
-db.on("value",function(snap){JOBS=snap.val()||{};render();});
-</script>
-</body>
-</html>
+var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai
