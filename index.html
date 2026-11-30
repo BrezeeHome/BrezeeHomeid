@@ -11,7 +11,7 @@
 .logo{width:220px;max-width:90%;margin:auto;display:block} .sub{text-align:center;color:#666;font-size:13px;margin:4px 0 0}
 .top{display:flex;gap:8px;margin-top:12px} .stat{flex:1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px;text-align:center} .stat b{font-size:18px;color:#059669} .stat span{font-size:12px;color:#555} .stat2{background:#eff6ff;border-color:#bfdbfe} .stat2 b{color:#1d4ed8}
 h3{margin:18px 0 4px} input,select,textarea,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #ddd;font-size:15px} textarea{resize:vertical}
-button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;color:#fff} .btn-green{background:#059669;color:#fff} .btn-wa{background:#25D366;color:#fff} .btn-gray{background:#64748b;color:#fff} .btn-print{background:#0f172a;color:#fff} .btn-edit{background:#f59e0b;color:#fff} .btn-pin{background:#7c3aed;color:#fff}
+button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;color:#fff} .btn-green{background:#059669;color:#fff} .btn-wa{background:#25D366;color:#fff} .btn-gray{background:#64748b;color:#fff} .btn-print{background:#0f172a;color:#fff} .btn-edit{background:#f59e0b;color:#fff}
 .row{display:flex;gap:8px} .row button{flex:1}
 .item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px} .item b{font-size:16px} .item span{font-size:13px;color:#555} .badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#fff} .b-aktif{background:#0284c7} .b-selesai{background:#059669}
 .foto-box{display:flex;gap:6px;margin-top:8px} .foto-box div{flex:1} .foto-box img{width:100%;border-radius:8px;margin-top:4px} .foto-box small{font-size:11px;color:#555}
@@ -29,11 +29,7 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 <div class="stat"><span>Selesai</span><br><b id="jobSelesai">0</b></div>
 </div>
 
-<div class="row" style="margin-top:12px"><button class="btn-pin" onclick="modePemilik()">Masuk Pemilik</button><button class="btn-gray" onclick="modeTeknisi()">Mode Teknisi</button></div>
-<p id="modeInfo" style="text-align:center;font-size:13px;color:#7c3aed;font-weight:700">Mode saat ini: TEKNISI - Hanya bisa Selesai + Foto</p>
-
-<div id="boxPemilik" style="display:none">
-<h3>Jadwal Baru / Edit - Khusus Pemilik</h3>
+<h3>Jadwal Baru / Edit</h3>
 <input id="editId" type="hidden">
 <input id="nama" placeholder="Nama Pelanggan *">
 <input id="alamat" placeholder="Alamat Lengkap">
@@ -47,7 +43,6 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 <textarea id="catatan" rows="2" placeholder="Catatan, contoh: AC 1 PK, lantai 2"></textarea>
 <button class="btn-add" onclick="simpan()">+ Simpan Jadwal</button>
 <button class="btn-gray" onclick="resetForm()">Batal Edit / Kosongkan</button>
-</div>
 
 <h3>Cari & Filter</h3>
 <input id="cari" placeholder="Cari nama / teknisi / alamat..." oninput="render()">
@@ -67,29 +62,26 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 var CFG={apiKey:"AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",authDomain:"brezeehomeid.firebaseapp.com",databaseURL:"https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brezeehomeid",storageBucket:"brezeehomeid.firebasestorage.app",messagingSenderId:"1011461159605",appId:"1:1011461159605:web:dcb5dd49fc7cfed9605cfc"};
 firebase.initializeApp(CFG);
 var db=firebase.database().ref("jadwal");
-var JOBS={}; var IS_PEMILIK=false;
+var JOBS={};
 function v(id){return document.getElementById(id).value;}
 function set(id,val){document.getElementById(id).value=val||"";}
-function modePemilik(){IS_PEMILIK=true;document.getElementById("boxPemilik").style.display="block";document.getElementById("modeInfo").innerText="Mode saat ini: PEMILIK - Bisa Bikin Jadwal + Edit";alert("Mode Pemilik aktif bro");render();}
-function modeTeknisi(){IS_PEMILIK=false;document.getElementById("boxPemilik").style.display="none";document.getElementById("modeInfo").innerText="Mode saat ini: TEKNISI - Hanya bisa Selesai + Foto";render();}
 function resetForm(){set("editId","");["nama","alamat","hp","teknisi","helper","harga","tanggal","jam","catatan"].forEach(function(i){set(i,"");});}
 function simpan(){
-if(!IS_PEMILIK){alert("Pencet Masuk Pemilik dulu bro");return;}
 var id=v("editId");
 var d={nama:v("nama"),alamat:v("alamat"),hp:v("hp"),teknisi:v("teknisi"),helper:v("helper"),layanan:v("layanan"),harga:Number(v("harga")||0),tanggal:v("tanggal"),jam:v("jam"),catatan:v("catatan"),waktu:Date.now()};
 if(!d.nama||!d.tanggal){alert("Isi Nama & Tanggal dulu bro");return;}
 if(id){d.status=JOBS[id]&&JOBS[id].status?JOBS[id].status:"aktif";db.child(id).update(d).then(function(){alert("Jadwal diupdate!");resetForm();});}
 else{d.status="aktif";db.push(d).then(function(){alert("Jadwal masuk!");resetForm();}).catch(function(e){alert("Gagal simpan: "+e.message);});}
 }
-function isiEdit(id){if(!IS_PEMILIK){alert("Cuma Pemilik yang bisa Edit bro");return;}var j=JOBS[id];if(!j)return;set("editId",id);set("nama",j.nama);set("alamat",j.alamat);set("hp",j.hp);set("teknisi",j.teknisi);set("helper",j.helper);set("layanan",j.layanan);set("harga",j.harga);set("tanggal",j.tanggal);set("jam",j.jam);set("catatan",j.catatan);window.scrollTo({top:0,behavior:"smooth"});}
+function isiEdit(id){var j=JOBS[id];if(!j)return;set("editId",id);set("nama",j.nama);set("alamat",j.alamat);set("hp",j.hp);set("teknisi",j.teknisi);set("helper",j.helper);set("layanan",j.layanan);set("harga",j.harga);set("tanggal",j.tanggal);set("jam",j.jam);set("catatan",j.catatan);window.scrollTo({top:0,behavior:"smooth"});}
 function bacaFoto(id){return new Promise(function(res){var f=document.getElementById(id).files[0];if(!f)return res("");var r=new FileReader();r.onload=function(e){res(e.target.result);};r.readAsDataURL(f);});}
 async function selesai(id){
 var sblm=await bacaFoto("f1_"+id);var ssdh=await bacaFoto("f2_"+id);
 if(!sblm||!ssdh){alert("Wajib upload FOTO SEBELUM dan FOTO SESUDAH dulu bro, baru bisa Selesai!");return;}
-if(!confirm("Selesaikan job ini? Foto akan tersimpan di Riwayat dan tidak bisa dihapus."))return;
+if(!confirm("Selesaikan job ini?"))return;
 db.child(id).update({status:"selesai",fotoSebelum:sblm,fotoSesudah:ssdh}).then(function(){alert("Job selesai! Masuk Riwayat.");});
 }
-function kembali(id){if(!IS_PEMILIK){alert("Cuma Pemilik yang bisa balikin bro");return;}if(confirm("Balikin ke Jadwal Aktif?"))db.child(id).update({status:"aktif"});}
+function kembali(id){if(confirm("Balikin ke Jadwal Aktif?"))db.child(id).update({status:"aktif"});}
 function teksNota(j){return "*NOTA - BREEZE HOME*\nNama: "+j.nama+"\nAlamat: "+j.alamat+"\nLayanan: "+j.layanan+"\nTanggal: "+j.tanggal+" "+(j.jam||"")+"\nTeknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"\nHarga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"\nCatatan: "+(j.catatan||"-")+"\n\nTerima kasih sudah pakai BREEZE HOME";}
 function notaWA(id){var j=JOBS[id];if(!j)return;var no=(j.hp||"").replace(/\D/g,"");if(no.charAt(0)==="0")no="62"+no.slice(1);if(!no){alert("No WA pelanggan kosong");return;}window.open("https://wa.me/"+no+"?text="+encodeURIComponent(teksNota(j)),"_blank");}
 function notaPrint(id){var j=JOBS[id];if(!j)return;var teks="BREEZE HOME\nNama: "+j.nama+"\nAlamat: "+j.alamat+"\nLayanan: "+j.layanan+"\nTanggal: "+j.tanggal+" "+(j.jam||"")+"\nTeknisi: "+(j.teknisi||"-")+"\nHarga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"\nCatatan: "+(j.catatan||"-");var w=window.open("","_blank");w.document.write("<pre>"+teks+"</pre><button onclick='window.print()'>Print</button>");w.document.close();}
@@ -119,7 +111,7 @@ if(j.fotoSebelum||j.fotoSesudah){fotoHtml="<div class='foto-box'>"+(j.fotoSebelu
 var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai?"SELESAI - TIDAK BISA DIHAPUS":"AKTIF")+"</span> <b>"+j.nama+"</b><br><span>"+j.layanan+" - "+j.tanggal+" "+(j.jam||"")+"</span><br><span>"+j.alamat+" | "+j.hp+"</span><br><span>Teknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"</span><br><span>Harga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</span><br><span>"+(j.catatan||"")+"</span>"+fotoHtml;
 if(!isSelesai){html+="<label>Foto Sebelum * Wajib</label><input id='f1_"+id+"' type='file' accept='image/*'><label>Foto Sesudah * Wajib</label><input id='f2_"+id+"' type='file' accept='image/*'><button class='btn-green' onclick=\"selesai('"+id+"')\">Selesai + Simpan Foto</button>";}
 html+="<div class='row'><button class='btn-wa' onclick=\"notaWA('"+id+"')\">Nota WA</button><button class='btn-print' onclick=\"notaPrint('"+id+"')\">Nota Print</button></div>";
-if(IS_PEMILIK){html+="<div class='row'><button class='btn-edit' onclick=\"isiEdit('"+id+"')\">Edit (Pemilik)</button>";if(isSelesai)html+="<button class='btn-gray' onclick=\"kembali('"+id+"')\">Balikin Aktif</button>";html+="</div>";}
+html+="<div class='row'><button class='btn-edit' onclick=\"isiEdit('"+id+"')\">Edit</button>";if(isSelesai)html+="<button class='btn-gray' onclick=\"kembali('"+id+"')\">Balikin Aktif</button>";html+="</div>";
 html+="</div>";
 if(isSelesai)R.innerHTML+=html;else A.innerHTML+=html;
 });
@@ -127,7 +119,6 @@ if(!A.innerHTML)A.innerHTML="<p style='color:#888;font-size:13px'>Belum ada jadw
 if(!R.innerHTML)R.innerHTML="<p style='color:#888;font-size:13px'>Belum ada riwayat</p>";
 document.getElementById("totalOmset").innerText="Rp "+total.toLocaleString("id-ID");document.getElementById("jobAktif").innerText=cAktif;document.getElementById("jobSelesai").innerText=cSelesai;
 }
-if(window.location.search.indexOf("pemilik")>-1){IS_PEMILIK=true;document.getElementById("boxPemilik").style.display="block";document.getElementById("modeInfo").innerText="Mode saat ini: PEMILIK - Bisa Bikin Jadwal + Edit";}
 db.on("value",function(snap){JOBS=snap.val()||{};render();});
 </script>
 </body>
