@@ -29,7 +29,9 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 <div class="stat"><span>Selesai</span><br><b id="jobSelesai">0</b></div>
 </div>
 
-<div class="row" style="margin-top:12px"><button class="btn-gray" onclick="modeTeknisi()">Mode Teknisi</button><button class="btn-pin" onclick="modePemilik()">Mode Pemilik</button></div>
+<h3>Masuk Pemilik</h3>
+<input id="pinInput" type="number" placeholder="Ketik PIN Pemilik, lalu pencet Masuk Pemilik">
+<div class="row"><button class="btn-pin" onclick="modePemilik()">Masuk Pemilik</button><button class="btn-gray" onclick="modeTeknisi()">Mode Teknisi</button></div>
 <p id="modeInfo" style="text-align:center;font-size:13px;color:#7c3aed;font-weight:700">Mode saat ini: TEKNISI - Hanya bisa Selesai + Foto</p>
 
 <div id="boxPemilik" style="display:none">
@@ -70,7 +72,7 @@ var db=firebase.database().ref("jadwal");
 var JOBS={}; var IS_PEMILIK=false; var PIN="1234";
 function v(id){return document.getElementById(id).value;}
 function set(id,val){document.getElementById(id).value=val||"";}
-function modePemilik(){var p=prompt("Masukkan PIN Pemilik:");if(p===PIN){IS_PEMILIK=true;document.getElementById("boxPemilik").style.display="block";document.getElementById("modeInfo").innerText="Mode saat ini: PEMILIK - Bisa Bikin Jadwal + Edit";alert("Mode Pemilik aktif bro");render();}else{alert("PIN salah!");}}
+function modePemilik(){var p=v("pinInput");if(p===PIN){IS_PEMILIK=true;document.getElementById("boxPemilik").style.display="block";document.getElementById("modeInfo").innerText="Mode saat ini: PEMILIK - Bisa Bikin Jadwal + Edit";alert("Mode Pemilik aktif bro, silakan bikin jadwal");render();}else{alert("PIN salah! PIN-nya 1234");}}
 function modeTeknisi(){IS_PEMILIK=false;document.getElementById("boxPemilik").style.display="none";document.getElementById("modeInfo").innerText="Mode saat ini: TEKNISI - Hanya bisa Selesai + Foto";render();}
 function resetForm(){set("editId","");["nama","alamat","hp","teknisi","helper","harga","tanggal","jam","catatan"].forEach(function(i){set(i,"");});}
 function simpan(){
@@ -116,18 +118,4 @@ if(q&&teksCari.indexOf(q)===-1)return;if(ft&&j.tanggal!==ft)return;
 var isSelesai=j.status==="selesai";if(isSelesai){total+=Number(j.harga||0);cSelesai++;}else{cAktif++;}
 var fotoHtml="";
 if(j.fotoSebelum||j.fotoSesudah){fotoHtml="<div class='foto-box'>"+(j.fotoSebelum?"<div><small>SEBELUM</small><br><img src='"+j.fotoSebelum+"'></div>":"")+(j.fotoSesudah?"<div><small>SESUDAH</small><br><img src='"+j.fotoSesudah+"'></div>")+"</div>";}
-var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai?"SELESAI - TIDAK BISA DIHAPUS":"AKTIF")+"</span> <b>"+j.nama+"</b><br><span>"+j.layanan+" - "+j.tanggal+" "+(j.jam||"")+"</span><br><span>"+j.alamat+" | "+j.hp+"</span><br><span>Teknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"</span><br><span>Harga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</span><br><span>"+(j.catatan||"")+"</span>"+fotoHtml;
-if(!isSelesai){html+="<label>Foto Sebelum * Wajib</label><input id='f1_"+id+"' type='file' accept='image/*'><label>Foto Sesudah * Wajib</label><input id='f2_"+id+"' type='file' accept='image/*'><button class='btn-green' onclick=\"selesai('"+id+"')\">Selesai + Simpan Foto</button>";}
-html+="<div class='row'><button class='btn-wa' onclick=\"notaWA('"+id+"')\">Nota WA</button><button class='btn-print' onclick=\"notaPrint('"+id+"')\">Nota Print</button></div>";
-if(IS_PEMILIK){html+="<div class='row'><button class='btn-edit' onclick=\"isiEdit('"+id+"')\">Edit (Pemilik)</button>";if(isSelesai)html+="<button class='btn-gray' onclick=\"kembali('"+id+"')\">Balikin Aktif</button>";html+="</div>";}
-html+="</div>";
-if(isSelesai)R.innerHTML+=html;else A.innerHTML+=html;
-});
-if(!A.innerHTML)A.innerHTML="<p style='color:#888;font-size:13px'>Belum ada jadwal aktif</p>";
-if(!R.innerHTML)R.innerHTML="<p style='color:#888;font-size:13px'>Belum ada riwayat</p>";
-document.getElementById("totalOmset").innerText="Rp "+total.toLocaleString("id-ID");document.getElementById("jobAktif").innerText=cAktif;document.getElementById("jobSelesai").innerText=cSelesai;
-}
-db.on("value",function(snap){JOBS=snap.val()||{};render();});
-</script>
-</body>
-</html>
+var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai?"SELESAI - TIDAK BISA DIHAPUS":"AKTIF")+"</span> <b>"+j.nama+"</b><br><span>"+j.layanan+" - "+j.tanggal+" "+(j.jam||"")+"</span><br><span>"+j.alamat+" | "+j.hp+"</span><br><span>Teknisi: "+(j.teknisi
