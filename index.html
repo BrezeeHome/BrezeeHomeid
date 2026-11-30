@@ -11,11 +11,12 @@
 .logo{width:220px;max-width:90%;margin:auto;display:block} .sub{text-align:center;color:#666;font-size:13px;margin:4px 0 0}
 .top{display:flex;gap:8px;margin-top:12px} .stat{flex:1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px;text-align:center} .stat b{font-size:18px;color:#059669} .stat span{font-size:12px;color:#555} .stat2{background:#eff6ff;border-color:#bfdbfe} .stat2 b{color:#1d4ed8}
 h3{margin:18px 0 4px} input,select,textarea,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #ddd;font-size:15px} textarea{resize:vertical}
-button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;color:#fff} .btn-green{background:#059669;color:#fff} .btn-red{background:#ef4444;color:#fff} .btn-wa{background:#25D366;color:#fff} .btn-gray{background:#64748b;color:#fff} .btn-print{background:#0f172a;color:#fff} .btn-edit{background:#f59e0b;color:#fff}
+button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;color:#fff} .btn-green{background:#059669;color:#fff} .btn-wa{background:#25D366;color:#fff} .btn-gray{background:#64748b;color:#fff} .btn-print{background:#0f172a;color:#fff} .btn-edit{background:#f59e0b;color:#fff} .btn-pin{background:#7c3aed;color:#fff}
 .row{display:flex;gap:8px} .row button{flex:1}
 .item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px} .item b{font-size:16px} .item span{font-size:13px;color:#555} .badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#fff} .b-aktif{background:#0284c7} .b-selesai{background:#059669}
+.foto-box{display:flex;gap:6px;margin-top:8px} .foto-box div{flex:1} .foto-box img{width:100%;border-radius:8px;margin-top:4px} .foto-box small{font-size:11px;color:#555}
 .ai{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px} .ai b{color:#1d4ed8} .hasil{background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6;white-space:pre-line} .btn-ai{background:#1d4ed8;color:#fff}
-.foot{text-align:center;color:#999;font-size:12px;margin-top:14px}
+.foot{text-align:center;color:#999;font-size:12px;margin-top:14px} label{font-size:13px;color:#555;display:block;margin-top:10px}
 </style>
 </head>
 <body>
@@ -28,7 +29,11 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 <div class="stat"><span>Selesai</span><br><b id="jobSelesai">0</b></div>
 </div>
 
-<h3>Jadwal Baru / Edit</h3>
+<div class="row" style="margin-top:12px"><button class="btn-gray" onclick="modeTeknisi()">Mode Teknisi</button><button class="btn-pin" onclick="modePemilik()">Mode Pemilik</button></div>
+<p id="modeInfo" style="text-align:center;font-size:13px;color:#7c3aed;font-weight:700">Mode saat ini: TEKNISI - Hanya bisa Selesai + Foto</p>
+
+<div id="boxPemilik" style="display:none">
+<h3>Jadwal Baru / Edit - Khusus Pemilik</h3>
 <input id="editId" type="hidden">
 <input id="nama" placeholder="Nama Pelanggan *">
 <input id="alamat" placeholder="Alamat Lengkap">
@@ -39,85 +44,88 @@ button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;colo
 <input id="harga" type="number" placeholder="Harga, contoh 150000">
 <input id="tanggal" type="date">
 <input id="jam" type="time">
-<textarea id="catatan" rows="2" placeholder="Catatan, contoh: AC 1 PK, lantai 2, parkir susah"></textarea>
+<textarea id="catatan" rows="2" placeholder="Catatan, contoh: AC 1 PK, lantai 2"></textarea>
 <button class="btn-add" onclick="simpan()">+ Simpan Jadwal</button>
 <button class="btn-gray" onclick="resetForm()">Batal Edit / Kosongkan</button>
+</div>
 
 <h3>Cari & Filter</h3>
 <input id="cari" placeholder="Cari nama / teknisi / alamat..." oninput="render()">
 <input id="filterTanggal" type="date" oninput="render()">
 
-<h3>Jadwal Aktif</h3>
+<h3>Jadwal Aktif - Teknisi Kerjakan</h3>
 <div id="listAktif"></div>
 
-<h3>Riwayat Selesai</h3>
+<h3>Riwayat Selesai - TIDAK BISA DIHAPUS</h3>
 <div id="listRiwayat"></div>
 
-<div class="ai"><b>Asisten Teknisi AI - Analisa Kerusakan</b><p style="font-size:13px;color:#555;margin:4px 0">Tulis gejala AC pelanggan, AI kasih analisa + saran + perkiraan harga.</p><textarea id="gejala" rows="3" placeholder="Contoh: AC tidak dingin, air menetes, bunyi berisik"></textarea><button class="btn-ai" onclick="analisa()">Analisa Sekarang</button><div id="hasilAI" class="hasil" style="display:none"></div></div>
-<p class="foot">BREEZE HOME • Bekasi • Data tersimpan otomatis di Cloud</p>
+<div class="ai"><b>Asisten Teknisi AI - Analisa Kerusakan</b><p style="font-size:13px;color:#555;margin:4px 0">Tulis gejala AC pelanggan, AI kasih analisa + saran + perkiraan harga.</p><textarea id="gejala" rows="3" placeholder="Contoh: AC tidak dingin, air menetes"></textarea><button class="btn-ai" onclick="analisa()">Analisa Sekarang</button><div id="hasilAI" class="hasil" style="display:none"></div></div>
+<p class="foot">BREEZE HOME • Data tersimpan otomatis di Cloud</p>
 </div>
 
 <script>
 var CFG={apiKey:"AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",authDomain:"brezeehomeid.firebaseapp.com",databaseURL:"https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brezeehomeid",storageBucket:"brezeehomeid.firebasestorage.app",messagingSenderId:"1011461159605",appId:"1:1011461159605:web:dcb5dd49fc7cfed9605cfc"};
 firebase.initializeApp(CFG);
 var db=firebase.database().ref("jadwal");
-var JOBS={};
+var JOBS={}; var IS_PEMILIK=false; var PIN="1234";
 function v(id){return document.getElementById(id).value;}
 function set(id,val){document.getElementById(id).value=val||"";}
-function resetForm(){set("editId","");["nama","alamat","hp","teknisi","helper","harga","tanggal","jam","catatan"].forEach(function(i){set(i,"");});window.scrollTo({top:0,behavior:"smooth"});}
+function modePemilik(){var p=prompt("Masukkan PIN Pemilik:");if(p===PIN){IS_PEMILIK=true;document.getElementById("boxPemilik").style.display="block";document.getElementById("modeInfo").innerText="Mode saat ini: PEMILIK - Bisa Bikin Jadwal + Edit";alert("Mode Pemilik aktif bro");render();}else{alert("PIN salah!");}}
+function modeTeknisi(){IS_PEMILIK=false;document.getElementById("boxPemilik").style.display="none";document.getElementById("modeInfo").innerText="Mode saat ini: TEKNISI - Hanya bisa Selesai + Foto";render();}
+function resetForm(){set("editId","");["nama","alamat","hp","teknisi","helper","harga","tanggal","jam","catatan"].forEach(function(i){set(i,"");});}
 function simpan(){
+if(!IS_PEMILIK){alert("Cuma Pemilik yang bisa bikin jadwal bro");return;}
 var id=v("editId");
 var d={nama:v("nama"),alamat:v("alamat"),hp:v("hp"),teknisi:v("teknisi"),helper:v("helper"),layanan:v("layanan"),harga:Number(v("harga")||0),tanggal:v("tanggal"),jam:v("jam"),catatan:v("catatan"),waktu:Date.now()};
 if(!d.nama||!d.tanggal){alert("Isi Nama & Tanggal dulu bro");return;}
 if(id){d.status=JOBS[id]&&JOBS[id].status?JOBS[id].status:"aktif";db.child(id).update(d).then(function(){alert("Jadwal diupdate!");resetForm();});}
 else{d.status="aktif";db.push(d).then(function(){alert("Jadwal masuk!");resetForm();}).catch(function(e){alert("Gagal simpan: "+e.message);});}
 }
-function isiEdit(id){var j=JOBS[id];if(!j)return;set("editId",id);set("nama",j.nama);set("alamat",j.alamat);set("hp",j.hp);set("teknisi",j.teknisi);set("helper",j.helper);set("layanan",j.layanan);set("harga",j.harga);set("tanggal",j.tanggal);set("jam",j.jam);set("catatan",j.catatan);window.scrollTo({top:0,behavior:"smooth"});}
-function selesai(id){if(confirm("Tandai SELESAI? Akan pindah ke Riwayat."))db.child(id).update({status:"selesai"});}
-function kembali(id){if(confirm("Balikin ke Jadwal Aktif?"))db.child(id).update({status:"aktif"});}
-function hapus(id){if(confirm("Hapus permanen? Data hilang dari Riwayat."))db.child(id).remove();}
-function teksNota(j){
-return "*NOTA - BREEZE HOME*\n----------------\nNama: "+j.nama+"\nAlamat: "+j.alamat+"\nLayanan: "+j.layanan+"\nTanggal: "+j.tanggal+" "+(j.jam||"")+"\nTeknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"\nHarga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"\nCatatan: "+(j.catatan||"-")+"\n----------------\nTerima kasih sudah pakai BREEZE HOME\nRumah Adem, Hati Tenang";
+function isiEdit(id){if(!IS_PEMILIK){alert("Cuma Pemilik yang bisa Edit bro");return;}var j=JOBS[id];if(!j)return;set("editId",id);set("nama",j.nama);set("alamat",j.alamat);set("hp",j.hp);set("teknisi",j.teknisi);set("helper",j.helper);set("layanan",j.layanan);set("harga",j.harga);set("tanggal",j.tanggal);set("jam",j.jam);set("catatan",j.catatan);window.scrollTo({top:0,behavior:"smooth"});}
+function bacaFoto(id){return new Promise(function(res){var f=document.getElementById(id).files[0];if(!f)return res("");var r=new FileReader();r.onload=function(e){res(e.target.result);};r.readAsDataURL(f);});}
+async function selesai(id){
+var sblm=await bacaFoto("f1_"+id);var ssdh=await bacaFoto("f2_"+id);
+if(!sblm||!ssdh){alert("Wajib upload FOTO SEBELUM dan FOTO SESUDAH dulu bro, baru bisa Selesai!");return;}
+if(!confirm("Selesaikan job ini? Foto akan tersimpan di Riwayat dan tidak bisa dihapus."))return;
+db.child(id).update({status:"selesai",fotoSebelum:sblm,fotoSesudah:ssdh}).then(function(){alert("Job selesai! Masuk Riwayat.");});
 }
+function kembali(id){if(!IS_PEMILIK){alert("Cuma Pemilik yang bisa balikin bro");return;}if(confirm("Balikin ke Jadwal Aktif?"))db.child(id).update({status:"aktif"});}
+function teksNota(j){return "*NOTA - BREEZE HOME*\nNama: "+j.nama+"\nAlamat: "+j.alamat+"\nLayanan: "+j.layanan+"\nTanggal: "+j.tanggal+" "+(j.jam||"")+"\nTeknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"\nHarga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"\nCatatan: "+(j.catatan||"-")+"\n\nTerima kasih sudah pakai BREEZE HOME\nRumah Adem, Hati Tenang";}
 function notaWA(id){var j=JOBS[id];if(!j)return;var no=(j.hp||"").replace(/\D/g,"");if(no.charAt(0)==="0")no="62"+no.slice(1);if(!no){alert("No WA pelanggan kosong");return;}window.open("https://wa.me/"+no+"?text="+encodeURIComponent(teksNota(j)),"_blank");}
-function notaPrint(id){var j=JOBS[id];if(!j)return;var w=window.open("","_blank");w.document.write("<html><head><title>Nota Breeze Home</title><style>body{font-family:system-ui;padding:20px;max-width:480px;margin:auto}h2{text-align:center}table{width:100%}td{padding:6px 0;border-bottom:1px solid #eee}button{padding:10px 16px;background:#0284c7;color:#fff;border:0;border-radius:8px}</style></head><body><h2>BREEZE HOME</h2><p style='text-align:center'>Servis AC - Rumah Adem Hati Tenang</p><table><tr><td>Nama</td><td><b>"+j.nama+"</b></td></tr><tr><td>Alamat</td><td>"+j.alamat+"</td></tr><tr><td>Layanan</td><td>"+j.layanan+"</td></tr><tr><td>Tanggal</td><td>"+j.tanggal+" "+(j.jam||"")+"</td></tr><tr><td>Teknisi</td><td>"+(j.teknisi||"-")+"</td></tr><tr><td>Helper</td><td>"+(j.helper||"-")+"</td></tr><tr><td>Harga</td><td><b>Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</b></td></tr><tr><td>Catatan</td><td>"+(j.catatan||"-")+"</td></tr></table><p>Terima kasih sudah pakai BREEZE HOME.</p><button onclick='window.print()'>Print / Simpan PDF</button></body></html>");}
+function notaPrint(id){var j=JOBS[id];if(!j)return;var w=window.open("","_blank");w.document.write("<html><head><title>Nota Breeze Home</title><style>body{font-family:system-ui;padding:20px;max-width:480px;margin:auto}h2{text-align:center}table{width:100%}td{padding:6px 0;border-bottom:1px solid #eee}button{padding:10px 16px;background:#0284c7;color:#fff;border:0;border-radius:8px}img{width:48%}</style></head><body><h2>BREEZE HOME</h2><p style='text-align:center'>Servis AC - Rumah Adem Hati Tenang</p><table><tr><td>Nama</td><td><b>"+j.nama+"</b></td></tr><tr><td>Alamat</td><td>"+j.alamat+"</td></tr><tr><td>Layanan</td><td>"+j.layanan+"</td></tr><tr><td>Tanggal</td><td>"+j.tanggal+" "+(j.jam||"")+"</td></tr><tr><td>Teknisi</td><td>"+(j.teknisi||"-")+"</td></tr><tr><td>Helper</td><td>"+(j.helper||"-")+"</td></tr><tr><td>Harga</td><td><b>Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</b></td></tr><tr><td>Catatan</td><td>"+(j.catatan||"-")+"</td></tr></table><p><b>Foto Sebelum</b><br>"+(j.fotoSebelum?"<img src='"+j.fotoSebelum+"'>":"-")+"</p><p><b>Foto Sesudah</b><br>"+(j.fotoSesudah?"<img src='"+j.fotoSesudah+"'>":"-")+"</p><button onclick='window.print()'>Print / Simpan PDF</button></body></html>");}
 function analisa(){
 var g=v("gejala").toLowerCase();var h=document.getElementById("hasilAI");
 if(!g){alert("Isi dulu gejala AC nya bro");return;}
 var o="HASIL ANALISA:\n\n";
-if(g.indexOf("dingin")>-1||g.indexOf("panas")>-1)o+="1. KURANG DINGIN\nKemungkinan: Freon kurang / bocor, filter kotor, indoor kotor.\nCek: Tekanan freon, filter, evaporator.\nSaran: Cuci AC + cek freon.\nPerkiraan: Cuci Rp 75-100rb, Isi Freon Rp 200-350rb, Perbaiki bocor Rp 300-600rb.\n\n";
-if(g.indexOf("netes")>-1||g.indexOf("bocor")>-1||g.indexOf("air")>-1||g.indexOf("tetes")>-1)o+="2. AIR MENETES / BOCOR\nKemungkinan: Drain mampet, bak drain penuh, indoor miring.\nCek: Selang drain, bak drain, kemiringan indoor.\nSaran: Cuci besar + semprot drain.\nPerkiraan: Rp 100-180rb.\n\n";
-if(g.indexOf("bunyi")>-1||g.indexOf("berisik")>-1||g.indexOf("getar")>-1||g.indexOf("brisik")>-1)o+="3. BUNYI / BERISIK\nKemungkinan: Kipas / bearing aus, baut kendor, bracket goyang.\nCek: Fan indoor/outdoor, baut, bracket.\nSaran: Kencangkan + cek bearing.\nPerkiraan: Rp 100-250rb.\n\n";
-if(g.indexOf("mati")>-1||g.indexOf("nyala")>-1||g.indexOf("hidup")>-1)o+="4. MATI / TIDAK NYALA\nKemungkinan: Listrik, kapasitor, PCB, remote / sensor.\nCek: Stop kontak, MCB, kapasitor, remote.\nSaran: Cek kelistrikan dulu sebelum ganti sparepart.\nPerkiraan: Cek Rp 50rb, Kapasitor Rp 150-250rb, PCB Rp 350-700rb.\n\n";
-if(g.indexOf("bau")>-1||g.indexOf("apek")>-1||g.indexOf("jamur")>-1||g.indexOf("apec")>-1)o+="5. BAU APEK / JAMUR\nKemungkinan: Evaporator berjamur, filter kotor, drain bau.\nCek: Evaporator, filter, drain.\nSaran: Cuci besar + desinfektan.\nPerkiraan: Rp 120-180rb.\n\n";
-if(g.indexOf("beku")>-1||g.indexOf("es")>-1||g.indexOf("dingin banget")>-1)o+="6. INDOOR BEKU / ADA ES\nKemungkinan: Freon kurang, fan lemah, thermostat rusak.\nCek: Tekanan freon, fan indoor, sensor.\nSaran: Jangan dipaksa nyala, cek freon + fan.\nPerkiraan: Rp 200-400rb.\n\n";
-if(o==="HASIL ANALISA:\n\n")o+="Saran umum: Cek filter, freon, drain, dan kelistrikan dulu.\nLangkah awal paling aman: Cuci AC dulu.\nPerkiraan awal: Cuci Rp 75-100rb.\n\n";
-o+="Catatan: Ini analisa awal aja, tetap cek langsung di lokasi ya bro.";
+if(g.indexOf("dingin")>-1||g.indexOf("panas")>-1)o+="1. KURANG DINGIN\nFreon kurang / filter kotor. Cek tekanan freon. Cuci Rp 75-100rb, Freon Rp 200-350rb.\n\n";
+if(g.indexOf("netes")>-1||g.indexOf("bocor")>-1||g.indexOf("air")>-1)o+="2. AIR MENETES\nDrain mampet. Cuci besar + semprot drain. Rp 100-180rb.\n\n";
+if(g.indexOf("bunyi")>-1||g.indexOf("berisik")>-1)o+="3. BUNYI\nKipas / bearing aus. Cek fan + baut. Rp 100-250rb.\n\n";
+if(g.indexOf("mati")>-1||g.indexOf("nyala")>-1)o+="4. MATI / TIDAK NYALA\nListrik / kapasitor / PCB. Cek stop kontak + kapasitor. Rp 50-250rb.\n\n";
+if(g.indexOf("bau")>-1||g.indexOf("apek")>-1)o+="5. BAU APEK\nEvaporator berjamur. Cuci besar + desinfektan. Rp 120-180rb.\n\n";
+if(o==="HASIL ANALISA:\n\n")o+="Cek filter, freon, drain, kelistrikan dulu. Cuci awal Rp 75-100rb.\n\n";
+o+="Catatan: Analisa awal aja, cek langsung di lokasi ya bro.";
 h.style.display="block";h.innerText=o;
 }
 function render(){
 var A=document.getElementById("listAktif");var R=document.getElementById("listRiwayat");A.innerHTML="";R.innerHTML="";
-var keys=Object.keys(JOBS).reverse();
-var q=v("cari").toLowerCase();var ft=v("filterTanggal");
-var total=0,cAktif=0,cSelesai=0;
+var keys=Object.keys(JOBS).reverse();var q=v("cari").toLowerCase();var ft=v("filterTanggal");var total=0,cAktif=0,cSelesai=0;
 keys.forEach(function(id){
 var j=JOBS[id];if(!j)return;
 var teksCari=((j.nama||"")+" "+(j.alamat||"")+" "+(j.teknisi||"")+" "+(j.helper||"")+" "+(j.layanan||"")).toLowerCase();
-if(q&&teksCari.indexOf(q)===-1)return;
-if(ft&&j.tanggal!==ft)return;
-var isSelesai=j.status==="selesai";
-if(isSelesai){total+=Number(j.harga||0);cSelesai++;}else{cAktif++;}
-var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai?"SELESAI":"AKTIF")+"</span> <b>"+j.nama+"</b><br><span>"+j.layanan+" - "+j.tanggal+" "+(j.jam||"")+"</span><br><span>"+j.alamat+" | "+j.hp+"</span><br><span>Teknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"</span><br><span>Harga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</span><br><span>"+(j.catatan||"")+"</span><div class='row'><button class='btn-wa' onclick=\"notaWA('"+id+"')\">Nota WA</button><button class='btn-print' onclick=\"notaPrint('"+id+"')\">Nota Print</button></div><div class='row'><button class='btn-edit' onclick=\"isiEdit('"+id+"')\">Edit</button>";
-if(!isSelesai)html+="<button class='btn-green' onclick=\"selesai('"+id+"')\">Selesai</button>";
-else html+="<button class='btn-gray' onclick=\"kembali('"+id+"')\">Balikin Aktif</button>";
-html+="<button class='btn-red' onclick=\"hapus('"+id+"')\">Hapus</button></div></div>";
+if(q&&teksCari.indexOf(q)===-1)return;if(ft&&j.tanggal!==ft)return;
+var isSelesai=j.status==="selesai";if(isSelesai){total+=Number(j.harga||0);cSelesai++;}else{cAktif++;}
+var fotoHtml="";
+if(j.fotoSebelum||j.fotoSesudah){fotoHtml="<div class='foto-box'>"+(j.fotoSebelum?"<div><small>SEBELUM</small><br><img src='"+j.fotoSebelum+"'></div>":"")+(j.fotoSesudah?"<div><small>SESUDAH</small><br><img src='"+j.fotoSesudah+"'></div>")+"</div>";}
+var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai?"SELESAI - TIDAK BISA DIHAPUS":"AKTIF")+"</span> <b>"+j.nama+"</b><br><span>"+j.layanan+" - "+j.tanggal+" "+(j.jam||"")+"</span><br><span>"+j.alamat+" | "+j.hp+"</span><br><span>Teknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"</span><br><span>Harga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</span><br><span>"+(j.catatan||"")+"</span>"+fotoHtml;
+if(!isSelesai){html+="<label>Foto Sebelum * Wajib</label><input id='f1_"+id+"' type='file' accept='image/*'><label>Foto Sesudah * Wajib</label><input id='f2_"+id+"' type='file' accept='image/*'><button class='btn-green' onclick=\"selesai('"+id+"')\">Selesai + Simpan Foto</button>";}
+html+="<div class='row'><button class='btn-wa' onclick=\"notaWA('"+id+"')\">Nota WA</button><button class='btn-print' onclick=\"notaPrint('"+id+"')\">Nota Print</button></div>";
+if(IS_PEMILIK){html+="<div class='row'><button class='btn-edit' onclick=\"isiEdit('"+id+"')\">Edit (Pemilik)</button>";if(isSelesai)html+="<button class='btn-gray' onclick=\"kembali('"+id+"')\">Balikin Aktif</button>";html+="</div>";}
+html+="</div>";
 if(isSelesai)R.innerHTML+=html;else A.innerHTML+=html;
 });
 if(!A.innerHTML)A.innerHTML="<p style='color:#888;font-size:13px'>Belum ada jadwal aktif</p>";
 if(!R.innerHTML)R.innerHTML="<p style='color:#888;font-size:13px'>Belum ada riwayat</p>";
-document.getElementById("totalOmset").innerText="Rp "+total.toLocaleString("id-ID");
-document.getElementById("jobAktif").innerText=cAktif;
-document.getElementById("jobSelesai").innerText=cSelesai;
+document.getElementById("totalOmset").innerText="Rp "+total.toLocaleString("id-ID");document.getElementById("jobAktif").innerText=cAktif;document.getElementById("jobSelesai").innerText=cSelesai;
 }
 db.on("value",function(snap){JOBS=snap.val()||{};render();});
 </script>
