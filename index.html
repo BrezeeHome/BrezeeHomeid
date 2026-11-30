@@ -8,76 +8,49 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
 body{font-family:system-ui,sans-serif;background:#eaf6ff;margin:0;padding:16px}
-.card{background:#fff;border-radius:16px;padding:16px;max-width:480px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-h1{margin:0;font-size:22px;color:#0284c7} p{color:#666;font-size:13px}
-input,select,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #ddd;font-size:15px;box-sizing:border-box}
-button{background:#0284c7;color:#fff;border:0;font-weight:700}
-.item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px}
+.card{background:#fff;border-radius:16px;padding:16px;max-width:480px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,.08);text-align:center}
+.logo{width:220px;max-width:90%;margin:auto;display:block}
+p{color:#666;font-size:13px}
+input,select,textarea,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #ddd;font-size:15px;box-sizing:border-box;text-align:left}
+button{background:#0284c7;color:#fff;border:0;font-weight:700;text-align:center}
+.item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px;text-align:left}
 .item b{font-size:16px} .item span{font-size:13px;color:#555}
 .del{background:#ef4444;margin-top:8px}
+.omset{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px;margin-top:12px;text-align:center}
+.omset b{font-size:20px;color:#059669}
+.ai{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;text-align:left}
+.ai b{color:#1d4ed8}
+.hasil{background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6;white-space:pre-line}
+.btn-ai{background:#1d4ed8}
 </style>
 </head>
 <body>
 <div class="card">
-<h1>❄️ BREEZE HOME</h1>
-<p>Jadwal Service AC - Realtime</p>
+<img src="logo.jpg" class="logo" alt="BREEZE HOME">
+<p>Servis AC - Realtime</p>
+<div class="omset"><span>Omset</span><br><b id="totalOmset">Rp 0</b><br><span id="jumlahJob">0 pekerjaan</span></div>
+<h3 style="margin:18px 0 0;text-align:left">Jadwal Baru</h3>
 <input id="nama" placeholder="Nama Pelanggan">
-<input id="hp" placeholder="No WA">
 <input id="alamat" placeholder="Alamat">
-<select id="layanan">
-<option>Service Cuci AC</option>
-<option>Service + Isi Freon</option>
-<option>Pasang AC Baru</option>
-<option>Bongkar Pasang</option>
-<option>Perbaikan / Cek Rusak</option>
-</select>
+<input id="hp" placeholder="No WA">
+<input id="teknisi" placeholder="Teknisi">
+<input id="helper" placeholder="Helper">
+<select id="layanan"><option>Cuci AC</option><option>Service + Isi Freon</option><option>Pasang AC Baru</option><option>Bongkar Pasang</option><option>Perbaikan / Cek Rusak</option></select>
+<input id="harga" type="number" placeholder="Harga">
 <input id="tanggal" type="date">
-<input id="jam" type="time">
-<button onclick="tambah()">+ TAMBAH JADWAL</button>
+<input id="catatan" placeholder="Catatan">
+<button onclick="tambah()">+ Tambah</button>
 <div id="list"></div>
+<div class="ai"><b>🤖 Asisten Teknisi AI - Analisa Kerusakan</b><p style="margin:4px 0">Tulis gejala AC pelanggan, AI kasih analisa + saran perbaikan.</p><textarea id="gejala" rows="3" placeholder="Contoh: AC tidak dingin, air menetes, bunyi berisik"></textarea><button class="btn-ai" onclick="analisa()">Analisa Sekarang</button><div id="hasilAI" class="hasil" style="display:none"></div></div>
 </div>
-
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",
-  authDomain: "brezeehomeid.firebaseapp.com",
-  databaseURL: "https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "brezeehomeid",
-  storageBucket: "brezeehomeid.firebasestorage.app",
-  messagingSenderId: "1011461159605",
-  appId: "1:1011461159605:web:dcb5dd49fc7cfed9605cfc",
-  measurementId: "G-04YFWKFZCZ"
-};
+const firebaseConfig = {apiKey: "AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",authDomain: "brezeehomeid.firebaseapp.com",databaseURL: "https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",projectId: "brezeehomeid",storageBucket: "brezeehomeid.firebasestorage.app",messagingSenderId: "1011461159605",appId: "1:1011461159605:web:dcb5dd49fc7cfed9605cfc",measurementId: "G-04YFWKFZCZ"};
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database().ref("jadwal");
-
-function tambah(){
-  const data = {
-    nama: document.getElementById("nama").value,
-    hp: document.getElementById("hp").value,
-    alamat: document.getElementById("alamat").value,
-    layanan: document.getElementById("layanan").value,
-    tanggal: document.getElementById("tanggal").value,
-    jam: document.getElementById("jam").value,
-    waktu: Date.now()
-  };
-  if(!data.nama || !data.tanggal){ alert("Isi nama & tanggal dulu bro"); return; }
-  db.push(data);
-  alert("Jadwal masuk!");
-  document.getElementById("nama").value=""; document.getElementById("hp").value=""; document.getElementById("alamat").value="";
-}
-
-db.on("value", (snap)=>{
-  const list = document.getElementById("list");
-  list.innerHTML = "";
-  const val = snap.val();
-  if(!val){ list.innerHTML="<p>Belum ada jadwal</p>"; return; }
-  Object.keys(val).reverse().forEach(id=>{
-    const j = val[id];
-    list.innerHTML += `<div class="item"><b>${j.nama}</b><br><span>${j.layanan} - ${j.tanggal} jam ${j.jam}</span><br><span>${j.alamat} | ${j.hp}</span><br><button class="del" onclick="hapus('${id}')">Hapus / Selesai</button></div>`;
-  });
-});
-function hapus(id){ if(confirm("Hapus jadwal ini?")) db.child(id).remove(); }
+function tambah(){const data={nama:document.getElementById("nama").value,alamat:document.getElementById("alamat").value,hp:document.getElementById("hp").value,teknisi:document.getElementById("teknisi").value,helper:document.getElementById("helper").value,layanan:document.getElementById("layanan").value,harga:Number(document.getElementById("harga").value||0),tanggal:document.getElementById("tanggal").value,catatan:document.getElementById("catatan").value,waktu:Date.now()};if(!data.nama||!data.tanggal){alert("Isi nama & tanggal dulu bro");return;}db.push(data);alert("Jadwal masuk!");["nama","alamat","hp","teknisi","helper","harga","catatan"].forEach(id=>document.getElementById(id).value="");}
+function analisa(){const g=document.getElementById("gejala").value.toLowerCase();const hasil=document.getElementById("hasilAI");if(!g){alert("Isi dulu gejala AC nya bro");return;}let out="HASIL ANALISA:\n";if(g.includes("tidak dingin")||g.includes("gak dingin")||g.includes("kurang dingin")||g.includes("panas")){out+="• Kemungkinan: Freon kurang / bocor, filter kotor.\n• Cek: Tekanan freon, filter indoor.\n• Saran: Cuci AC + cek freon. Perkiraan: Cuci Rp 75-100rb, Isi Freon Rp 200-350rb.\n";}if(g.includes("netes")||g.includes("bocor")||g.includes("air")||g.includes("tetes")){out+="• Kemungkinan: Drain mampet / indoor kotor.\n• Cek: Selang drain, bak drain.\n• Saran: Cuci besar + semprot drain. Perkiraan: Rp 100-150rb.\n";}if(g.includes("bunyi")||g.includes("berisik")||g.includes("getar")){out+="• Kemungkinan: Kipas / bearing aus, baut kendor.\n• Cek: Fan indoor/outdoor, baut bracket.\n• Saran: Kencangkan + cek bearing. Perkiraan: Rp 100-250rb.\n";}if(g.includes("mati")||g.includes("tidak nyala")||g.includes("gak nyala")){out+="• Kemungkinan: Listrik / kapasitor / PCB / remote.\n• Cek: Stop kontak, MCB, kapasitor.\n• Saran: Cek kelistrikan dulu. Perkiraan cek: Rp 50rb, ganti kapasitor Rp 150-250rb.\n";}if(g.includes("bau")||g.includes("apek")||g.includes("berjamur")){out+="• Kemungkinan: Evaporator berjamur.\n• Cek: Evaporator, filter, drain.\n• Saran: Cuci besar + desinfektan. Perkiraan: Rp 120-180rb.\n";}if(out==="HASIL ANALISA:\n")out+="• Saran umum: Cek filter, freon, drain, dan kelistrikan dulu. Cuci AC dulu sebagai langkah awal.\n• Perkiraan awal: Cuci Rp 75-100rb.\n";out+="\nCatatan: Ini analisa awal aja, tetap cek langsung di lokasi ya bro.";hasil.style.display="block";hasil.innerText=out;}
+db.on("value",(snap)=>{const list=document.getElementById("list");list.innerHTML="";const val=snap.val();if(!val){list.innerHTML="<p>Belum ada jadwal</p>";document.getElementById("totalOmset").innerText="Rp 0";return;}let total=0;const keys=Object.keys(val).reverse();keys.forEach(id=>{const j=val[id];total+=Number(j.harga||0);list.innerHTML+=`<div class="item"><b>${j.nama}</b><br><span>${j.layanan} - ${j.tanggal}</span><br><span>${j.alamat} | ${j.hp}</span><br><span>Teknisi: ${j.teknisi||"-"} | Helper: ${j.helper||"-"}</span><br><span>Harga: Rp ${Number(j.harga||0).toLocaleString("id-ID")}</span><br><span>${j.catatan||""}</span><br><button class="del" onclick="hapus('${id}')">Hapus / Selesai</button></div>`;});document.getElementById("totalOmset").innerText="Rp "+total.toLocaleString("id-ID");document.getElementById("jumlahJob").innerText=keys.length+" pekerjaan";});
+function hapus(id){if(confirm("Hapus jadwal ini?"))db.child(id).remove();}
 </script>
 </body>
 </html>
