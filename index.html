@@ -2,60 +2,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BREEZE HOME - Jadwal</title>
+<title>BREEZE HOME - Jadwal & Nota</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
-body{font-family:system-ui,sans-serif;background:#eaf6ff;margin:0;padding:16px}
-.card{background:#fff;border-radius:16px;padding:16px;max-width:480px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,.08);text-align:center}
-.logo{width:220px;max-width:90%;margin:auto;display:block}
-p{color:#666;font-size:13px}
-input,select,textarea,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #ddd;font-size:15px;box-sizing:border-box;text-align:left}
-button{background:#0284c7;color:#fff;border:0;font-weight:700;text-align:center}
-.item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px;text-align:left}
-.item b{font-size:16px} .item span{font-size:13px;color:#555}
-.btn-green{background:#059669} .btn-red{background:#ef4444} .btn-wa{background:#25D366}
-.omset{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px;margin-top:12px;text-align:center}
-.omset b{font-size:20px;color:#059669}
-.ai{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;text-align:left}
-.ai b{color:#1d4ed8}
-.hasil{background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6;white-space:pre-line}
-.btn-ai{background:#1d4ed8}
+*{box-sizing:border-box} body{font-family:system-ui,sans-serif;background:#eaf6ff;margin:0;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;max-width:520px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.logo{width:220px;max-width:90%;margin:auto;display:block} .sub{text-align:center;color:#666;font-size:13px;margin:4px 0 0}
+.top{display:flex;gap:8px;margin-top:12px} .stat{flex:1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px;text-align:center} .stat b{font-size:18px;color:#059669} .stat span{font-size:12px;color:#555} .stat2{background:#eff6ff;border-color:#bfdbfe} .stat2 b{color:#1d4ed8}
+h3{margin:18px 0 4px} input,select,textarea,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #ddd;font-size:15px} textarea{resize:vertical}
+button{border:0;font-weight:700;cursor:pointer} .btn-add{background:#0284c7;color:#fff} .btn-green{background:#059669;color:#fff} .btn-red{background:#ef4444;color:#fff} .btn-wa{background:#25D366;color:#fff} .btn-gray{background:#64748b;color:#fff} .btn-print{background:#0f172a;color:#fff} .btn-edit{background:#f59e0b;color:#fff}
+.row{display:flex;gap:8px} .row button{flex:1}
+.item{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px} .item b{font-size:16px} .item span{font-size:13px;color:#555} .badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#fff} .b-aktif{background:#0284c7} .b-selesai{background:#059669}
+.ai{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px} .ai b{color:#1d4ed8} .hasil{background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6;white-space:pre-line} .btn-ai{background:#1d4ed8;color:#fff}
+.foot{text-align:center;color:#999;font-size:12px;margin-top:14px}
 </style>
 </head>
 <body>
 <div class="card">
 <img src="logo.jpg" class="logo" alt="BREEZE HOME">
-<p>Servis AC - Realtime</p>
-<div class="omset"><span>Omset Selesai</span><br><b id="totalOmset">Rp 0</b><br><span id="jumlahJob">0 pekerjaan selesai</span></div>
-<h3 style="margin:18px 0 0;text-align:left">Jadwal Baru</h3>
-<input id="nama" placeholder="Nama Pelanggan">
-<input id="alamat" placeholder="Alamat">
-<input id="hp" placeholder="No WA">
+<p class="sub">Servis AC - Realtime | Rumah Adem Hati Tenang</p>
+<div class="top">
+<div class="stat"><span>Omset Selesai</span><br><b id="totalOmset">Rp 0</b></div>
+<div class="stat stat2"><span>Job Aktif</span><br><b id="jobAktif">0</b></div>
+<div class="stat"><span>Selesai</span><br><b id="jobSelesai">0</b></div>
+</div>
+
+<h3>Jadwal Baru / Edit</h3>
+<input id="editId" type="hidden">
+<input id="nama" placeholder="Nama Pelanggan *">
+<input id="alamat" placeholder="Alamat Lengkap">
+<input id="hp" placeholder="No WA, contoh 0812...">
 <input id="teknisi" placeholder="Teknisi">
 <input id="helper" placeholder="Helper">
-<select id="layanan"><option>Cuci AC</option><option>Service + Isi Freon</option><option>Pasang AC Baru</option><option>Bongkar Pasang</option><option>Perbaikan / Cek Rusak</option></select>
-<input id="harga" type="number" placeholder="Harga">
+<select id="layanan"><option>Cuci AC</option><option>Service + Isi Freon</option><option>Pasang AC Baru</option><option>Bongkar Pasang</option><option>Perbaikan / Cek Rusak</option><option>Cuci Besar / Overhaul</option><option>Lainnya</option></select>
+<input id="harga" type="number" placeholder="Harga, contoh 150000">
 <input id="tanggal" type="date">
-<input id="catatan" placeholder="Catatan">
-<button onclick="tambah()">+ Tambah</button>
+<input id="jam" type="time">
+<textarea id="catatan" rows="2" placeholder="Catatan, contoh: AC 1 PK, lantai 2, parkir susah"></textarea>
+<button class="btn-add" onclick="simpan()">+ Simpan Jadwal</button>
+<button class="btn-gray" onclick="resetForm()">Batal Edit / Kosongkan</button>
 
-<h3 style="text-align:left">Jadwal Aktif</h3>
+<h3>Cari & Filter</h3>
+<input id="cari" placeholder="Cari nama / teknisi / alamat..." oninput="render()">
+<input id="filterTanggal" type="date" oninput="render()">
+
+<h3>Jadwal Aktif</h3>
 <div id="listAktif"></div>
-<h3 style="text-align:left">Riwayat Selesai</h3>
+
+<h3>Riwayat Selesai</h3>
 <div id="listRiwayat"></div>
 
-<div class="ai"><b>Asisten Teknisi AI - Analisa Kerusakan</b><p style="margin:4px 0">Tulis gejala AC pelanggan, AI kasih analisa + saran perbaikan.</p><textarea id="gejala" rows="3" placeholder="Contoh: AC tidak dingin, air menetes, bunyi berisik"></textarea><button class="btn-ai" onclick="analisa()">Analisa Sekarang</button><div id="hasilAI" class="hasil" style="display:none"></div></div>
+<div class="ai"><b>Asisten Teknisi AI - Analisa Kerusakan</b><p style="font-size:13px;color:#555;margin:4px 0">Tulis gejala AC pelanggan, AI kasih analisa + saran + perkiraan harga.</p><textarea id="gejala" rows="3" placeholder="Contoh: AC tidak dingin, air menetes, bunyi berisik"></textarea><button class="btn-ai" onclick="analisa()">Analisa Sekarang</button><div id="hasilAI" class="hasil" style="display:none"></div></div>
+<p class="foot">BREEZE HOME • Bekasi • Data tersimpan otomatis di Cloud</p>
 </div>
+
 <script>
-const firebaseConfig = {apiKey: "AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",authDomain: "brezeehomeid.firebaseapp.com",databaseURL: "https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",projectId: "brezeehomeid",storageBucket: "brezeehomeid.firebasestorage.app",messagingSenderId: "1011461159605",appId: "1:1011461159605:web:dcb5dd49fc7cfed9605cfc",measurementId: "G-04YFWKFZCZ"};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database().ref("jadwal");
-function tambah(){
-const data={nama:document.getElementById("nama").value,alamat:document.getElementById("alamat").value,hp:document.getElementById("hp").value,teknisi:document.getElementById("teknisi").value,helper:document.getElementById("helper").value,layanan:document.getElementById("layanan").value,harga:Number(document.getElementById("harga").value||0),tanggal:document.getElementById("tanggal").value,catatan:document.getElementById("catatan").value,status:"aktif",waktu:Date.now()};
-if(!data.nama||!data.tanggal){alert("Isi nama & tanggal dulu bro");return;}
-db.push(data);alert("Jadwal masuk!");["nama","alamat","hp","teknisi","helper","harga","catatan"].forEach(id=>document.getElementById(id).value="");}
-function selesai(id){if(confirm("Tandai selesai? Masuk ke Riwayat."))db.child(id).update({status:"selesai"});}
-function hapus(id){if(confirm("Hapus permanen dari Riwayat?"))db.child(id).remove();}
-function nota(id,j){
-let teks=`*NOTA - BREEZE HOME*%0A----------------%0ANama: ${j.nama}%0AAlamat: ${j.alamat}%0ALayanan: ${j.layanan}%0ATanggal: ${j.tanggal}%0ATeknisi: ${j.teknisi||"-"} | Helper: ${j.helper
+var CFG={apiKey:"AIzaSyDfHgt7RrOd8hGhRyTeKRKwtfIEtuSN8RQ",authDomain:"brezeehomeid.firebaseapp.com",databaseURL:"https://brezeehomeid-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brezeehomeid",storageBucket:"brezeehomeid.firebasestorage.app",messagingSenderId:"1011461159605",appId:"1:1011461159605:web:dcb5dd49fc7cfed9605cfc"};
+firebase.initializeApp(CFG);
+var db=firebase.database().ref("jadwal");
+var JOBS={};
+function v(id){return document.getElementById(id).value;}
+function set(id,val){document.getElementById(id).value=val||"";}
+function resetForm(){set("editId","");["nama","alamat","hp","teknisi","helper","harga","tanggal","jam","catatan"].forEach(function(i){set(i,"");});window.scrollTo({top:0,behavior:"smooth"});}
+function simpan(){
+var id=v("editId");
+var d={nama:v("nama"),alamat:v("alamat"),hp:v("hp"),teknisi:v("teknisi"),helper:v("helper"),layanan:v("layanan"),harga:Number(v("harga")||0),tanggal:v("tanggal"),jam:v("jam"),catatan:v("catatan"),waktu:Date.now()};
+if(!d.nama||!d.tanggal){alert("Isi Nama & Tanggal dulu bro");return;}
+if(id){d.status=JOBS[id]&&JOBS[id].status?JOBS[id].status:"aktif";db.child(id).update(d).then(function(){alert("Jadwal diupdate!");resetForm();});}
+else{d.status="aktif";db.push(d).then(function(){alert("Jadwal masuk!");resetForm();}).catch(function(e){alert("Gagal simpan: "+e.message);});}
+}
+function isiEdit(id){var j=JOBS[id];if(!j)return;set("editId",id);set("nama",j.nama);set("alamat",j.alamat);set("hp",j.hp);set("teknisi",j.teknisi);set("helper",j.helper);set("layanan",j.layanan);set("harga",j.harga);set("tanggal",j.tanggal);set("jam",j.jam);set("catatan",j.catatan);window.scrollTo({top:0,behavior:"smooth"});}
+function selesai(id){if(confirm("Tandai SELESAI? Akan pindah ke Riwayat."))db.child(id).update({status:"selesai"});}
+function kembali(id){if(confirm("Balikin ke Jadwal Aktif?"))db.child(id).update({status:"aktif"});}
+function hapus(id){if(confirm("Hapus permanen? Data hilang dari Riwayat."))db.child(id).remove();}
+function teksNota(j){
+return "*NOTA - BREEZE HOME*\n----------------\nNama: "+j.nama+"\nAlamat: "+j.alamat+"\nLayanan: "+j.layanan+"\nTanggal: "+j.tanggal+" "+(j.jam||"")+"\nTeknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"\nHarga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"\nCatatan: "+(j.catatan||"-")+"\n----------------\nTerima kasih sudah pakai BREEZE HOME\nRumah Adem, Hati Tenang";
+}
+function notaWA(id){var j=JOBS[id];if(!j)return;var no=(j.hp||"").replace(/\D/g,"");if(no.charAt(0)==="0")no="62"+no.slice(1);if(!no){alert("No WA pelanggan kosong");return;}window.open("https://wa.me/"+no+"?text="+encodeURIComponent(teksNota(j)),"_blank");}
+function notaPrint(id){var j=JOBS[id];if(!j)return;var w=window.open("","_blank");w.document.write("<html><head><title>Nota Breeze Home</title><style>body{font-family:system-ui;padding:20px;max-width:480px;margin:auto}h2{text-align:center}table{width:100%}td{padding:6px 0;border-bottom:1px solid #eee}button{padding:10px 16px;background:#0284c7;color:#fff;border:0;border-radius:8px}</style></head><body><h2>BREEZE HOME</h2><p style='text-align:center'>Servis AC - Rumah Adem Hati Tenang</p><table><tr><td>Nama</td><td><b>"+j.nama+"</b></td></tr><tr><td>Alamat</td><td>"+j.alamat+"</td></tr><tr><td>Layanan</td><td>"+j.layanan+"</td></tr><tr><td>Tanggal</td><td>"+j.tanggal+" "+(j.jam||"")+"</td></tr><tr><td>Teknisi</td><td>"+(j.teknisi||"-")+"</td></tr><tr><td>Helper</td><td>"+(j.helper||"-")+"</td></tr><tr><td>Harga</td><td><b>Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</b></td></tr><tr><td>Catatan</td><td>"+(j.catatan||"-")+"</td></tr></table><p>Terima kasih sudah pakai BREEZE HOME.</p><button onclick='window.print()'>Print / Simpan PDF</button></body></html>");}
+function analisa(){
+var g=v("gejala").toLowerCase();var h=document.getElementById("hasilAI");
+if(!g){alert("Isi dulu gejala AC nya bro");return;}
+var o="HASIL ANALISA:\n\n";
+if(g.indexOf("dingin")>-1||g.indexOf("panas")>-1)o+="1. KURANG DINGIN\nKemungkinan: Freon kurang / bocor, filter kotor, indoor kotor.\nCek: Tekanan freon, filter, evaporator.\nSaran: Cuci AC + cek freon.\nPerkiraan: Cuci Rp 75-100rb, Isi Freon Rp 200-350rb, Perbaiki bocor Rp 300-600rb.\n\n";
+if(g.indexOf("netes")>-1||g.indexOf("bocor")>-1||g.indexOf("air")>-1||g.indexOf("tetes")>-1)o+="2. AIR MENETES / BOCOR\nKemungkinan: Drain mampet, bak drain penuh, indoor miring.\nCek: Selang drain, bak drain, kemiringan indoor.\nSaran: Cuci besar + semprot drain.\nPerkiraan: Rp 100-180rb.\n\n";
+if(g.indexOf("bunyi")>-1||g.indexOf("berisik")>-1||g.indexOf("getar")>-1||g.indexOf("brisik")>-1)o+="3. BUNYI / BERISIK\nKemungkinan: Kipas / bearing aus, baut kendor, bracket goyang.\nCek: Fan indoor/outdoor, baut, bracket.\nSaran: Kencangkan + cek bearing.\nPerkiraan: Rp 100-250rb.\n\n";
+if(g.indexOf("mati")>-1||g.indexOf("nyala")>-1||g.indexOf("hidup")>-1)o+="4. MATI / TIDAK NYALA\nKemungkinan: Listrik, kapasitor, PCB, remote / sensor.\nCek: Stop kontak, MCB, kapasitor, remote.\nSaran: Cek kelistrikan dulu sebelum ganti sparepart.\nPerkiraan: Cek Rp 50rb, Kapasitor Rp 150-250rb, PCB Rp 350-700rb.\n\n";
+if(g.indexOf("bau")>-1||g.indexOf("apek")>-1||g.indexOf("jamur")>-1||g.indexOf("apec")>-1)o+="5. BAU APEK / JAMUR\nKemungkinan: Evaporator berjamur, filter kotor, drain bau.\nCek: Evaporator, filter, drain.\nSaran: Cuci besar + desinfektan.\nPerkiraan: Rp 120-180rb.\n\n";
+if(g.indexOf("beku")>-1||g.indexOf("es")>-1||g.indexOf("dingin banget")>-1)o+="6. INDOOR BEKU / ADA ES\nKemungkinan: Freon kurang, fan lemah, thermostat rusak.\nCek: Tekanan freon, fan indoor, sensor.\nSaran: Jangan dipaksa nyala, cek freon + fan.\nPerkiraan: Rp 200-400rb.\n\n";
+if(o==="HASIL ANALISA:\n\n")o+="Saran umum: Cek filter, freon, drain, dan kelistrikan dulu.\nLangkah awal paling aman: Cuci AC dulu.\nPerkiraan awal: Cuci Rp 75-100rb.\n\n";
+o+="Catatan: Ini analisa awal aja, tetap cek langsung di lokasi ya bro.";
+h.style.display="block";h.innerText=o;
+}
+function render(){
+var A=document.getElementById("listAktif");var R=document.getElementById("listRiwayat");A.innerHTML="";R.innerHTML="";
+var keys=Object.keys(JOBS).reverse();
+var q=v("cari").toLowerCase();var ft=v("filterTanggal");
+var total=0,cAktif=0,cSelesai=0;
+keys.forEach(function(id){
+var j=JOBS[id];if(!j)return;
+var teksCari=((j.nama||"")+" "+(j.alamat||"")+" "+(j.teknisi||"")+" "+(j.helper||"")+" "+(j.layanan||"")).toLowerCase();
+if(q&&teksCari.indexOf(q)===-1)return;
+if(ft&&j.tanggal!==ft)return;
+var isSelesai=j.status==="selesai";
+if(isSelesai){total+=Number(j.harga||0);cSelesai++;}else{cAktif++;}
+var html="<div class='item'><span class='badge "+(isSelesai?"b-selesai":"b-aktif")+"'>"+(isSelesai?"SELESAI":"AKTIF")+"</span> <b>"+j.nama+"</b><br><span>"+j.layanan+" - "+j.tanggal+" "+(j.jam||"")+"</span><br><span>"+j.alamat+" | "+j.hp+"</span><br><span>Teknisi: "+(j.teknisi||"-")+" | Helper: "+(j.helper||"-")+"</span><br><span>Harga: Rp "+Number(j.harga||0).toLocaleString("id-ID")+"</span><br><span>"+(j.catatan||"")+"</span><div class='row'><button class='btn-wa' onclick=\"notaWA('"+id+"')\">Nota WA</button><button class='btn-print' onclick=\"notaPrint('"+id+"')\">Nota Print</button></div><div class='row'><button class='btn-edit' onclick=\"isiEdit('"+id+"')\">Edit</button>";
+if(!isSelesai)html+="<button class='btn-green' onclick=\"selesai('"+id+"')\">Selesai</button>";
+else html+="<button class='btn-gray' onclick=\"kembali('"+id+"')\">Balikin Aktif</button>";
+html+="<button class='btn-red' onclick=\"hapus('"+id+"')\">Hapus</button></div></div>";
+if(isSelesai)R.innerHTML+=html;else A.innerHTML+=html;
+});
+if(!A.innerHTML)A.innerHTML="<p style='color:#888;font-size:13px'>Belum ada jadwal aktif</p>";
+if(!R.innerHTML)R.innerHTML="<p style='color:#888;font-size:13px'>Belum ada riwayat</p>";
+document.getElementById("totalOmset").innerText="Rp "+total.toLocaleString("id-ID");
+document.getElementById("jobAktif").innerText=cAktif;
+document.getElementById("jobSelesai").innerText=cSelesai;
+}
+db.on("value",function(snap){JOBS=snap.val()||{};render();});
+</script>
+</body>
+</html>
